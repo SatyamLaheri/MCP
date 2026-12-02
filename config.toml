@@ -1,0 +1,6 @@
+[repository]
+root = 'E:\hacktober\Gen AI prjects\StudyMate AI'
+exclude = [".git", ".venv", "node_modules", "build"]
+
+[index]
+path = ".data/index.sqlite3"
