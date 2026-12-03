@@ -19,3 +19,6 @@ __pycache__/
 .idea/
 
 *.egg-info/
+# Machine-specific repository configuration
+/config.toml
+/config.*.toml

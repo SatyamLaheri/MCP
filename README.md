@@ -2,7 +2,7 @@
 
 Code Context is a local Model Context Protocol (MCP) server that gives coding assistants a persistent, searchable index of a source repository. An assistant can ask a plain-language question, find the relevant function, retrieve its complete indexed source, and inspect related code. The same SQLite index and project notes can be reused across chat sessions.
 
-The project was demonstrated with **StudyMate AI in VS Code Copilot Chat**. StudyMate is the repository being indexed. Code Context is the separate Python application that scans and searches it.
+The project was demonstrated with **StudyMate AI in VS Code Copilot Chat**. StudyMate is the example repository used in the demo. Code Context is the separate Python application that scans and searches it.
 
 ## Why build this?
 
@@ -10,68 +10,94 @@ A coding assistant can discover a repository by opening files and searching text
 
 For example, a developer can ask where StudyMate gets the identifier from a YouTube link. The assistant can search by meaning, open the complete `extract_video_id` function, and find a potential caller with a file and line number. That gives the developer both the implementation and a concrete place to inspect when changing it.
 
-## Quick start on Windows
+## Quick start
 
 ### 1. Install the application
 
-Run these commands in PowerShell from the project directory. Replace `E:\MCP` if your checkout is elsewhere.
+Open a terminal in the directory containing `pyproject.toml`. Use Python 3.11 or newer. Git must be on `PATH` when indexing a Git repository.
+
+**Windows PowerShell**
 
 ```powershell
-Set-Location 'E:\MCP'
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".[semantic]"
 ```
 
-Use Python 3.11 or newer. Git must be available on `PATH` when indexing a Git repository. Install with `-e .` if you only need keyword search and navigation. The `semantic` extra installs FastEmbed and its dependencies. The first embedding preparation may download model files. Embedding and similarity search run locally after that.
+**macOS or Linux**
 
-### 2. Configure your repository
-
-Create a `config.toml` in the project directory, or edit your existing one. Set `root` to the repository you want to search.
-
-```toml
-[repository]
-root = 'C:\projects\my-repository'
-exclude = [".git", ".venv", "node_modules", "build", "dist"]
-
-[index]
-path = ".data/index.sqlite3"
+```bash
+python3 -m venv .venv
+./.venv/bin/python -m pip install -e '.[semantic]'
 ```
 
-An absolute repository path works from any directory. Relative repository and index paths are resolved from the directory containing the config. Exclusions are repository-relative paths. Excluding a directory also excludes its descendants. Use a separate config and index path for each repository you want to keep available at the same time.
+If you only need keyword search and navigation, use `-e .`. The `semantic` extra installs FastEmbed. The first embedding preparation may download model files. Embedding and similarity search run locally.
 
-### 3. Build and check the first index
+### 2. Choose the repository to search
+
+Run the setup command after installation. Paste the folder path of the project you want to search when asked. This can be any local repository.
+
+**Windows PowerShell**
 
 ```powershell
-.\.venv\Scripts\python.exe -m code_context_mcp.scanner --config config.toml
+.\.venv\Scripts\python.exe -m code_context_mcp.setup
+```
+
+**macOS or Linux**
+
+```bash
+./.venv/bin/python -m code_context_mcp.setup
+```
+
+The command creates a local `config.toml` with the repository path, default exclusions, and an index at `.data/index.sqlite3`. You can also pass a path directly with `--repo "path/to/your/repository"`. To choose another repository later while keeping the first one, rerun setup with `--config config.second.toml` and paste the new path. The new config gets a separate index. You can edit an existing config by hand. Setup preserves existing files. Use the chosen configuration path in all later commands.
+
+Relative repository and index paths in the configuration are resolved from the config's directory. Exclusions are repository-relative and apply to descendants of excluded directories.
+
+### 3. Build the index and try a search
+
+**Windows PowerShell**
+
+```powershell
 .\.venv\Scripts\python.exe -m code_context_mcp.text_index --config config.toml build
 .\.venv\Scripts\python.exe -m code_context_mcp.semantic --config config.toml prepare
 .\.venv\Scripts\python.exe -m code_context_mcp.text_index --config config.toml status
+.\.venv\Scripts\python.exe -m code_context_mcp.text_index --config config.toml search "replace with a term from your repo"
 ```
 
-The scanner command is a preview. The text build creates or updates the SQLite index. Semantic preparation adds missing vectors. If you installed the keyword-only version, skip the semantic command. The initial embedding run may take minutes on a CPU. Later runs reuse saved vectors when the embedding input is unchanged.
+**macOS or Linux**
 
-### 4. Connect VS Code
+```bash
+./.venv/bin/python -m code_context_mcp.text_index --config config.toml build
+./.venv/bin/python -m code_context_mcp.semantic --config config.toml prepare
+./.venv/bin/python -m code_context_mcp.text_index --config config.toml status
+./.venv/bin/python -m code_context_mcp.text_index --config config.toml search "replace with a term from your repo"
+```
 
-Open **MCP: Open User Configuration** from the VS Code Command Palette. Add this server entry to `mcp.json`. If the file already has a `servers` object, add `code-context` inside it. Update the executable and config paths if you installed the project elsewhere.
+Skip `semantic prepare` for a keyword-only install. The initial embedding run can take minutes on a CPU. Later runs reuse saved vectors when the embedding input is unchanged. For a file-list preview, run `python -m code_context_mcp.scanner --config config.toml` with the virtual environment's Python.
+
+### 4. Run the server from VS Code
+
+Open **MCP: Open User Configuration** from the VS Code Command Palette. Add `code-context` under `servers`. Replace both example paths with the absolute paths on your system.
 
 ```json
 {
   "servers": {
     "code-context": {
       "type": "stdio",
-      "command": "E:\\MCP\\.venv\\Scripts\\python.exe",
+      "command": "/absolute/path/to/code-context/.venv/bin/python",
       "args": [
         "-m",
         "code_context_mcp.server",
         "--config",
-        "E:\\MCP\\config.toml"
+        "/absolute/path/to/code-context/config.toml"
       ]
     }
   }
 }
 ```
 
-Open **MCP: List Servers**, select `code-context`, and start it if needed. In Copilot Chat, use Agent mode and make sure the server's tools are enabled. VS Code starts the Python process and communicates over standard input and output. Installing a server in the VS Code user configuration makes it available across workspaces. The active server still indexes the repository configured in its TOML file.
+On Windows, the command path will look like `C:\\projects\\code-context\\.venv\\Scripts\\python.exe` in JSON, and the config path will look like `C:\\projects\\code-context\\config.toml`. The doubled backslashes are JSON escaping.
+
+Open **MCP: List Servers**, select `code-context`, and start it. Open Copilot Chat in Agent mode and ask **?Call code-context's repository_summary and tell me which repository is indexed.?** VS Code launches the stdio server with the configured command. To use a different repository in VS Code, change the `--config` argument and restart the server.
 
 ## How it works
 
