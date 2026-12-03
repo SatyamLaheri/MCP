@@ -2,7 +2,7 @@
 
 **Target recording length:** 8?10 minutes. Read every **Say** section aloud. The timings are approximate and include tool responses and screen changes.
 
-**For each prompt:** Paste the **Copilot prompt** into chat and press Enter. Immediately start reading **Say while waiting**. If Copilot finishes early, keep the answer on screen and finish that paragraph before you explain the result. Then expand the tool trace and read **Say after the answer**. The screen cues are for you.
+**For each prompt:** Paste the **Copilot prompt** into chat and press Enter. Immediately start reading **Say while waiting**. If Copilot finishes early, keep the answer on screen and finish that paragraph before you explain the result. Show the result first and read **Say after the answer**. Read the first line of **Then expand the tool trace and say**, open the trace, and continue. The screen cues are for you.
 
 ## Before recording
 
@@ -55,15 +55,21 @@
 
 **Say while waiting**
 
-> I asked Copilot to make two calls. The first pulls a quick overview from the saved file list. The second checks the state of the index. For semantic search, the number I care about here is missing chunks. If that?s zero, the server has the embeddings it needs for the indexed code.
+> Here?s what I just pasted in plain English: show me which project we?re searching, then tell me if it?s ready. I asked for two tools. The first, repository summary, should give us the project name, its main folders, and a couple of project setup files. The second, index status, should tell us how many files were indexed and whether any chunks are missing embeddings. When the answer comes back, I?ll check that it says StudyMate and that semantic search is ready.
 
-**On screen:** Expand both calls and point to the result.
+**On screen:** Point to the answer first. Expand both calls after explaining the result.
 
-**Say after the answer**
+**Say after the answer ? result first**
 
-> There?s StudyMate, with its backend and frontend folders. We can also see the Python requirements file and the frontend package file. In the status result, semantic search is ready. This run has 67 indexed files and 645 chunks with embeddings.
+> The answer shows we?re looking at StudyMate. Its main folders are backend and frontend, and I can see the requirements file and package file. The index has 67 files, and all 645 chunks have embeddings. Zero missing chunks means I can try semantic search now.
+
+**Then expand the tool trace and say**
+
+> Now that we?ve seen the overview, let me show you the two calls Copilot made to get it.
 >
-> Now that I know I?m searching the right repo, let?s try a question I might actually ask while working on it. I know the app takes a YouTube link. I want to find the code that pulls out the video ID.
+> The first call, repository summary, returned the repository name, folders, and manifest paths. Index status returned the indexed file count and the embedding status. Both inputs show empty braces because the server already knows which repository to use from its configuration.
+>
+> Now that I know I?ve got the right repo and the index is ready, let?s find the code that extracts a YouTube video ID.
 
 ## 3:10?5:25 ? Find and open a function
 
@@ -73,19 +79,25 @@
 
 **Say while waiting**
 
-> I?ve asked for semantic mode because I can describe the behavior in plain English. Copilot sends that question to my server, along with the file filter you see here. The server turns the question into an embedding and compares it with the embeddings saved for the code. Chunks that match the meaning of the question come back first.
+> What I?m asking is: where does StudyMate take a YouTube link and pull out the video ID? I told Copilot to search inside the YouTube service file, and I picked semantic mode because I?m describing what the code does. My server converts that question into numbers called an embedding and compares it with the embeddings it already saved for the code.
 >
-> I also asked Copilot to open the result. There are two separate calls to watch for. The search call tells us which chunk matches. The next call uses that chunk?s ID to read the full code from the database.
+> I also asked Copilot to open the full function once it finds it. Watch for two calls. Search code should give us the function?s location and a chunk ID. Get chunk should receive that same ID and return the whole function. When the answer appears, I?ll point to the ID in both calls and check the returned code against the editor.
 
-**On screen:** Expand `search_code` and point to its query, mode, and path filter. Expand `get_chunk`, point to its ID, then compare the returned function with the source in the editor.
+**On screen:** Show the returned function beside the editor first. After explaining the result, expand `search_code` and `get_chunk` and point to their inputs.
 
-**Say after the answer**
+**Say after the answer ? result first**
 
-> Here it is. The search found extract video ID, in YouTube service, on lines 14 through 19. The file and the lines tell me where to look. This long ID identifies the exact chunk the server indexed.
+> Here?s the answer. The server found extract video ID in YouTube service, at lines 14 through 19. Copilot shows the whole function. It tries the URL patterns, returns the captured ID when one matches, and returns None if none match. I can compare these six lines with the same function in my editor.
+
+**Then expand the tool trace and say**
+
+> Now that we?ve seen the function, let me show you the two calls Copilot made to find it and open its full source.
 >
-> Now look at the input to get chunk. It?s the same ID. Copilot passes it automatically. My server uses the ID to look up the saved source in SQLite, and here?s the complete function in the answer. I?ve got the editor open on the same lines so you can compare them.
+> In the first call, search code, Copilot sent the question, selected semantic mode, and used YouTube service as the path filter. The server returned a ranked match with the file, line range, preview, and chunk ID.
 >
-> Now I know where the function is. Say I wanted to change what it returns. Before I touch it, I?d want to see which code uses the value. Let?s ask the server for that next.
+> Next is get chunk. Look at its input. It?s the same ID from the search result. My server used that ID to fetch the complete indexed function from SQLite, and Copilot showed it in the answer.
+>
+> Now I know where the function is. If I wanted to change what it returns, I?d want to see which code uses that value. Let?s look at that next.
 
 ## 5:25?6:45 ? Show relationships
 
@@ -95,17 +107,23 @@
 
 **Say while waiting**
 
-> I?m asking two questions about the code around this function. First, what does this file import? Second, where might a change to this function matter? I?ve asked for the source lines so I can go straight to the places the tool finds.
+> I just asked two questions about the code we found. First, what does the YouTube service file import? That gives me the libraries it uses. Second, if I change extract video ID, what other code might I need to check? That?s the change-impact call. I asked for the source lines because I want to open the actual call site and see how the caller uses the result.
 
 **On screen:** Point to the import at line 3, then to the call in `load_youtube_document` at line 23.
 
-**Say after the answer**
+**Say after the answer ? result first**
 
-> The first tool points me to the YouTube transcript API import on line 3. And down here, the change-impact tool found a call to extract video ID inside load YouTube document, at line 23. You can see the caller saves the return value in video ID.
+> The answer shows that YouTube service imports the YouTube transcript API on line 3. It also points to load YouTube document at line 23, where it calls extract video ID. That?s a place I?d inspect before changing what the function returns.
+
+**Then expand the tool trace and say**
+
+> Now let me open the tool trace so you can see where those two connections came from.
 >
-> The tool marks this as a candidate because it works from evidence in the indexed Python code. It gives me a line to inspect. In this case, I can already see where I?d start checking if I changed the return value.
+> The first call was related code. Copilot supplied YouTube service as the path and imports as the relationship type. The server returned a list of modules and their source lines.
 >
-> That?s also a useful observation to keep around. I saved a note about this call earlier. Let me open a new chat and show you how I can get it back.
+> The second call was change impact. Copilot supplied extract video ID as the symbol. The server returned a potential caller and the source line that supports the match. It?s marked as a candidate, so I can check the call in the editor before making an edit.
+>
+> I saved a note about that relationship earlier. Let me open a new chat and show you how to get it back.
 
 ## 6:45?7:40 ? Show notes across chats
 
@@ -117,13 +135,19 @@
 
 **Say while waiting**
 
-> This chat has a fresh conversation. I?ve given it a term to look up in the project?s saved notes. The note was written to SQLite when I called store note earlier, so the server can retrieve it from the same database.
+> In this new chat, I?ve asked Copilot to look up a note I saved earlier. I?m searching for the words extract video ID. I want to see the note itself, its number, and the source file I attached. What I?m checking here is whether I can get back an observation from an earlier session through my server.
 
-**Say after the answer**
+**Say after the answer ? result first**
 
-> There?s the note I saved. It says that load YouTube document calls extract video ID before loading the transcript. I also get the file path I attached. If I came back to debug YouTube links later, I could use that as a clue about where to start.
+> There?s the note I saved earlier. It says load YouTube document calls extract video ID before loading the transcript. The answer also gives me the note number and the file I attached. Even in a fresh chat, I can get that clue back and know where to start looking.
+
+**Then expand the tool trace and say**
+
+> Now let me show you the tool call that brought that note back in this new chat.
 >
-> There?s one more thing I want to show before I finish. We?ve been using a saved copy of the code. What happens when I ask the server to refresh it?
+> In the search notes call, Copilot sent extract video ID as the query. My server searched the notes stored in SQLite for this repository and returned the matching sentence, note ID, and source path.
+>
+> Before I close, let?s see what happens when I ask the server to refresh the index.
 
 ## 7:40?8:40 ? Show incremental refresh
 
@@ -133,13 +157,19 @@
 
 **Say while waiting**
 
-> The server reads the eligible files and compares a fingerprint of each file?s text with what?s stored. If a fingerprint changes, it rebuilds the search data for that file. When it gets to the embeddings, it only needs a new vector where the embedding input changed. So if I edit one function, the other chunks can keep their existing vectors as long as their inputs still match.
+> What I just asked is: refresh the StudyMate index and tell me how much work you had to do. The server checks the eligible files against fingerprints saved from the last refresh. If a file changed, it updates the saved chunks for that file. It then checks which chunks still have the same embedding input and can reuse their vectors. Since I haven?t edited any files during this demo, I expect to see zero new vectors. We?ll check that in the answer.
 
-**On screen:** Expand the refresh call and point to the counts.
+**On screen:** Point to the counts in the answer first. Then expand the refresh call.
 
-**Say after the answer**
+**Say after the answer ? result first**
 
-> I haven?t changed the repo during this demo, and the result shows what I?d expect. The server reused 645 vectors and generated zero. It checked the repo without having to run every chunk through the embedding model again. The same call updates both the text index and the embeddings when there are changes.
+> The refresh finished. The files were unchanged, and the server reused 645 vectors and generated zero. That means it checked the repository and was able to keep all the embeddings it had already saved.
+
+**Then expand the tool trace and say**
+
+> Now let me open the tool call that produced those refresh counts.
+>
+> Here?s reindex repository in the trace. Copilot sent empty braces, so the tool used its default behavior and refreshed both the text index and embeddings. The response reports what changed in the files and how many vectors were reused or generated. If I edit a function, this same call refreshes the code and prepares any missing embeddings.
 
 ## 8:40?9:10 ? Close
 
