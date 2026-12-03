@@ -177,9 +177,11 @@
 
 **Say**
 
-> Let?s go back to where we started. I had a question about a YouTube link. Copilot used my server to find the function, open its complete source, and point me to a caller I could inspect. In a new chat, I got back a note I?d saved earlier. And when I refreshed the repo, the server could reuse the work it had already done.
+> Let?s end where we started. I had a YouTube link and wanted to know how StudyMate gets the video ID. In one conversation, I went from that plain-English question to the exact function, its full source, and the line I?d check before changing it.
 >
-> That?s what I built with Code Context. Thanks for watching.
+> The part that matters is what happens next time. A new chat can use the same saved index and notes. And when the repository changes, I can refresh the context without generating embeddings for every unchanged chunk.
+>
+> That?s what I built Code Context for: to help an assistant get from a question about the code to the evidence a developer needs to make a change. Thanks for watching.
 
 ## Timing tips
 
